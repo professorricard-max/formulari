@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+  <style>
+  /* Quan imprimim, força un salt de pàgina abans del CV */
+  @media print {
+    #cv-output {
+      page-break-before: always;
+    }
+  }
+  </style>
+</head>
+<body>
+     <h1>Formulari per generar un petit CV</h1>
+
+  <form id="cv-form">
+    <p>
+      <label for="nom">Nom:</label><br>
+      <input id="nom" name="nom" type="text" required>
+    </p>
+    <p>
+      <label for="cognoms">Cognoms:</label><br>
+      <input id="cognoms" name="cognoms" type="text" required>
+    </p>
+    <p>
+      <label for="DNI">DNI</label><br>
+      <input type="text" name="DNI"`id="DNI" required>
+    </p>
+    <p>
+      <label for="any">Any de naixement:</label><br>
+      <input id="any" name="any" type="number" min="1900" max="2100">
+    </p>
+    <p>
+      <label for="nacionalitat">Nacionalitat:</label><br>
+      <input type="text" id="nacionalitat" required>
+    </p>
+    <p>
+      <label for="sexe">Sexe:</label><br>
+      <select id="sexe" name="sexe">
+        <option value="">—</option>
+        <option>Dona</option>
+        <option>Home</option>
+      </select>
+    </p>
+    <p>
+      <label for="carnet de conduir">Carnet de conduir?</label><br>
+      
+       Si<input type="radio" id="si" id="radio1" name="radio">
+       No<input type="radio" id="no" id="radio2" name="radio">
+    </p>
+    
+  
+    
+    <p>
+      <label for="titols">Títols universitaris (un per línia):</label><br>
+      <textarea id="titols" name="titols" rows="4" cols="40"></textarea>
+    </p>
+    <p>
+      <label for="idiomes">Idiomes: </label><br>
+      <input type="checkbox" id="idiome1" name="idiomes" value="Català">Català<br>
+      <input type="checkbox" id="idioma1" name="idiomes" value="Castellà">Castellà<br>
+      <input type="checkbox" id="idioma1" name="idiomes" value="Francès">Francès <br>
+      <input type="checkbox" id="idioma1" name="idiomes" value="Anglès">Anglès <br>
+    </p>
+    <p>
+      <label for="aficions">Aficions:</label><br>
+      <textarea id="aficions" name="aficions" rows="3" cols="40"></textarea>
+    </p>
+
+    <p>
+      <button type="button" id="btn-print">Previsualitza i desa en PDF</button>
+    </p>
+  </form>
+
+  <!-- Bloc ocult on es mostrarà el currículum-->
+  <div id="cv-output" style="display:none;">
+    <h1>Currículum vitae</h1>
+    <pre id="cv-text"></pre>
+  </div>
+
+  <script>
+    function generarTextCV() {
+      const f = document.getElementById('cv-form');
+      let out = "";
+      out += `Nom: ${f.nom.value}\n`;
+      out += `Cognoms: ${f.cognoms.value}\n`;
+      out += `DNI: ${f.DNI.value}\n`;
+      out += `Nacionalitat: ${f.nacionalitat.value}\n`;
+      out += `Any de naixement: ${f.any.value}\n`;
+      out += `Sexe: ${f.sexe.value}\n`;
+
+
+      const titols = f.titols.value.trim()
+        ? f.titols.value.trim().split(/\r?\n/).map(t => `  - ${t}`).join("\n")
+        : "  (cap)";
+      out += `\nTítols universitaris:\n${titols}\n`;
+
+      const aficions = f.aficions.value.trim()
+        ? f.aficions.value.trim().split(/[\n,]+/).map(a => `  - ${a.trim()}`).join("\n")
+        : "  (cap)";
+      out += `\nAficions:\n${aficions}\n`;
+
+    // Busca tots els checkbox amb name="idiomes" que estiguin marcats (checked)
+      const seleccionats = document.querySelectorAll('input[name="idiomes"]:checked');
+
+    // Converteix la llista de nodes en una llista de valors (els idiomes)
+      const idiomes = Array.from(seleccionats).map(i => i.value);
+
+    // Construeix el text per mostrar
+      const textIdiomes = idiomes.length
+      ? idiomes.map(i => `  - ${i}`).join("\n")
+      : "  (cap)";
+    
+       out += `\nIdiomes:\n${textIdiomes}\n`;  
+
+      return out;
+    }
+
+    document.getElementById('btn-print').addEventListener('click', () => {
+      const text = generarTextCV();
+      document.getElementById('cv-text').textContent = text;
+      const cv = document.getElementById('cv-output');
+      const abans = cv.style.display;
+      cv.style.display = 'block';
+
+      // Obre el diàleg d'impressió (usuari tria "Desa com a PDF")
+      window.print();
+
+      cv.style.display = abans;
+    });
+  </script>
+
+  <p><a href="index.html">Tornar a la pàgina principal</a></p>
+
+
+
+
+
+</body>
+</html>
